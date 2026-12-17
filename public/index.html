@@ -58,8 +58,10 @@ footer{margin-top:24px}
 </head>
 <body>
 <div class="wrap">
-<nav><a class="logo" href="/">TKZ<b>board</b></a><a id="mine" href="/" hidden>Mon profil</a> <a class="btn" href="/api/login">Connecter Xbox</a></nav>
-<section class="hero" id="home"><h1>Ton profil de succès, à partager</h1><p>Connecte ton compte Xbox et obtiens une page publique avec tes jeux, tes succès et tes badges.</p><p class="mut">En te connectant, tu acceptes que ton gamertag, ton avatar, tes jeux et tes succès soient visibles publiquement. La connexion passe par le service OpenXBL, et tu peux supprimer ton profil à tout moment.</p><p id="msg" role="status"></p></section>
+<nav><a class="logo" href="/">TKZ<b>board</b></a><a id="mine" href="/" hidden>Mon profil</a> <a class="btn" href="/#home">Créer mon profil</a></nav>
+<section class="hero" id="home"><h1>Ton profil de succès, à partager</h1><p>Indique ton gamertag et obtiens une page publique avec tes jeux, tes succès et tes badges.</p><p class="mut">En te connectant, tu acceptes que ton gamertag, ton avatar, tes jeux et tes succès soient visibles publiquement. Les données viennent du service OpenXBL, et tu peux supprimer ton profil à tout moment.</p><form class="tools" id="start"><input id="gt" placeholder="Ton gamertag Xbox" aria-label="Ton gamertag Xbox" maxlength="30" required><button class="main">Continuer</button></form>
+<div id="step2" hidden><p>Copie ce code dans la <strong>bio de ton profil Xbox</strong>, enregistre, puis clique sur Vérifier. Tu pourras l'effacer ensuite.</p><p class="disp" id="code" style="font-size:2rem;color:var(--gold)"></p><button class="main" id="verify">Vérifier</button></div>
+<p id="msg" role="status"></p></section>
 <div id="profile" hidden>
 <section class="hero"><div class="id"><div class="av" id="av"></div><div><h1 id="name"></h1><div class="mut" id="upd"></div></div><div><button id="share">Copier le lien</button> <button id="del" hidden>Supprimer mon profil</button></div></div><div class="stats" id="stats"></div><div class="badges" id="badges"></div></section>
 <div class="box tabs" id="tabs"><button data-v="lib">Bibliothèque</button><button data-v="done">Terminés à 100 %</button><button data-v="now">Joués récemment</button></div>
@@ -90,13 +92,16 @@ try{const r=await api(`/api/game?u=${encodeURIComponent(P.gamertag)}&t=${encodeU
 ul.innerHTML=r.list.map(a=>`<li class="${a.ok?"":"off"}">${a.ok?"✓":"🔒"} <b>${esc(a.name)}</b> · ${esc(a.desc)} <span class="mut">${a.rarity==null?"":fr(a.rarity)+" % des joueurs · "}${+a.points} pts</span></li>`).join("")||"<li>Aucun succès trouvé.</li>"}catch(e){ul.innerHTML=`<li>${esc(e.message)}</li>`}})}
 async function start(){
 try{const me=await api("/api/profile");$("#mine").href="/u/"+encodeURIComponent(me.gamertag);$("#mine").hidden=false}catch{}
-if(!who){if(location.search.includes("erreur"))$("#msg").textContent="La connexion a échoué. Réessaie.";return}
+if(!who)return;
 try{P=await api("/api/profile?u="+encodeURIComponent(who))}catch(e){$("#msg").textContent=e.message;return}
 $("#home").hidden=true;$("#profile").hidden=false;document.title=P.gamertag+" · TKZboard";
 $("#name").textContent=P.gamertag;$("#av").innerHTML=P.avatar?`<img class="avatar" src="${esc(P.avatar)}" alt="">`:"";
 $("#upd").textContent="Mis à jour le "+new Date(P.updated).toLocaleString("fr-FR");
 $("#stats").innerHTML=[["Gamerscore",fr(P.gamerscore)],["Succès",fr(P.games.reduce((s,g)=>s+g.done,0))],["Jeux joués",P.games.length],["Jeux à 100 %",P.games.filter(g=>g.pct==100).length]].map(([l,v])=>`<div class="stat"><span class="mut">${l}</span><b>${v}</b></div>`).join("");
 $("#badges").innerHTML=badges();$("#del").hidden=!P.mine;draw()}
+const post=(url,body)=>api(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+$("#start").onsubmit=async e=>{e.preventDefault();$("#msg").textContent="Recherche…";try{const r=await post("/api/start",{gamertag:$("#gt").value});$("#code").textContent=r.code;$("#step2").hidden=false;$("#msg").textContent="Compte trouvé : "+r.gamertag}catch(x){$("#step2").hidden=true;$("#msg").textContent=x.message}};
+$("#verify").onclick=async e=>{e.target.disabled=true;$("#msg").textContent="Vérification…";try{const r=await post("/api/verify",{});location.href="/u/"+encodeURIComponent(r.gamertag)}catch(x){$("#msg").textContent=x.message;e.target.disabled=false}};
 $("#q").oninput=draw;$$("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
 $("#share").onclick=async e=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent="Lien copié"}catch{prompt("Copie ce lien :",location.href)}};
 $("#del").onclick=async()=>{if(!confirm("Supprimer définitivement ton profil ?"))return;try{await api("/api/profile",{method:"DELETE"});location.href="/"}catch(e){alert(e.message)}};

@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     const cacheKey = `game:${name}:${id}`;
     let cached = await getJSON(cacheKey);
     if (!cached || Date.now() - cached.updated > CACHE_MS) {
-      const data = await xbl(`/achievements/player/${profile.xuid}/${id}`, await db('GET', `key:${name}`));
+      const data = await xbl(`/achievements/player/${profile.xuid}/${id}`);
       cached = {
         updated: Date.now(),
         list: (data.achievements || []).map((a) => ({

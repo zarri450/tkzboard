@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     if (req.method === 'DELETE') {
       if (!me) return res.status(401).json({ error: 'Connecte-toi d’abord.' });
       const games = (await getJSON(`profile:${me}`))?.games || [];
-      await db('DEL', `profile:${me}`, `key:${me}`, `session:${req.cookies.sid}`, ...games.map((g) => `game:${me}:${g.id}`));
+      await db('DEL', `profile:${me}`, `session:${req.cookies.sid}`, ...games.map((g) => `game:${me}:${g.id}`));
       res.setHeader('Set-Cookie', cookie('sid', '', 0));
       return res.status(200).json({ ok: true });
     }
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     // Actualisation au plus toutes les 6 h, pour économiser le quota gratuit
     if (Date.now() - profile.updated > CACHE_MS) {
       try {
-        profile = await fetchProfile(await db('GET', `key:${name}`));
+        profile = await fetchProfile(profile.xuid);
         await setJSON(`profile:${name}`, profile);
       } catch (e) {
         console.error(e.message); // on garde l'ancienne version
