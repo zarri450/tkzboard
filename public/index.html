@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TKZboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* Layout : barre flottante, bannière joueur (stats + badges), onglets, panneau */
+:root{--bg:#08110d;--panel:#0f1c16;--soft:#ffffff0d;--line:#ffffff17;--fg:#eef7f1;--mut:#97ada0;--acc:#3ee089;--gold:#f0c556;color-scheme:dark;
+--disp:Sora,system-ui,sans-serif;--body:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{font:15px/1.5 var(--body);color:var(--fg);background:radial-gradient(900px 420px at 80% 0,#14432c88,transparent),radial-gradient(700px 500px at 0 30%,#10303a66,transparent),var(--bg)}
+.wrap{max-width:1120px;margin:auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.disp{font-family:var(--disp);margin:0}h2{font-size:1.15rem;margin-bottom:14px}h3{font-size:1rem}
+button,input,select{font:600 14px var(--body);color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+select option{background:var(--panel)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.main{background:var(--acc);border-color:var(--acc);color:#04210f}
+.mut{color:var(--mut);font-size:13px}
+.box{background:#0f1c16dd;border:1px solid var(--line);border-radius:20px;padding:20px}
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#12291ecc;border:1px solid var(--line);border-radius:20px;padding:12px 16px}
+.logo{font:800 1.25rem var(--disp);margin-right:auto}.logo b{color:var(--acc)}
+.hero{margin-top:16px;border-radius:24px;border:1px solid var(--line);padding:24px;background:linear-gradient(160deg,#173a4acc,#0f1c16 65%),var(--panel);position:relative}
+.id{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.av{width:104px;height:104px;border-radius:50%;padding:4px;background:conic-gradient(var(--acc),#2a7fd0,var(--gold),var(--acc))}
+.av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--panel);font:800 2rem var(--disp)}
+.id>div:nth-child(2){flex:1;min-width:200px}h1{font-size:2.2rem;line-height:1.1;overflow-wrap:anywhere}
+.pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:3px 12px;font-weight:700;margin:8px 6px 0 0;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:22px}
+.stat{background:var(--soft);border-radius:14px;padding:12px 14px}.stat b{display:block;font:700 1.55rem var(--disp);font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.badge{width:92px;background:none;border-color:transparent;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:1.25}
+.medal{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--c);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#000),#07100c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.tier{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tip{position:fixed;z-index:20;width:250px;background:#07110c;border:1px solid var(--line);border-radius:14px;padding:12px;pointer-events:none;box-shadow:0 10px 30px #000a}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--c,var(--acc))}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:16px 0;padding:8px}
+.tabs button{border-color:transparent;background:none;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--acc);color:#04210f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.troph{background:var(--soft);border-radius:16px;padding:14px;text-align:center;font-size:13px}
+.art{display:grid;place-items:center;aspect-ratio:1;width:64px;margin:0 auto 8px;border-radius:14px;background:linear-gradient(135deg,hsl(var(--h) 65% 48%),hsl(calc(var(--h) + 50) 60% 20%));font:800 1.3rem var(--disp)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.row>div{flex:1;min-width:0}
+.row .art{width:48px;margin:0;font-size:1rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{flex:1;min-width:160px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details ul{list-style:none;margin:0 0 8px;padding:0 0 0 60px}li{padding:6px 0;font-size:14px}li.off{opacity:.5}
+.tl{display:flex;gap:10px;margin-bottom:8px;background:var(--soft);border-radius:14px;padding:8px;align-items:center}
+.tl>b{width:34px;text-align:center;font:800 1.3rem var(--disp);color:var(--gold)}.tl>div{display:flex;flex-wrap:wrap;gap:8px}
+.cal{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;overflow-x:auto;padding-bottom:8px}
+.cal i{border-radius:3px;background:var(--line)}
+footer{margin-top:24px}
+@media(max-width:560px){.hero,.box{padding:16px}h1{font-size:1.7rem}.badge{width:76px}details ul{padding-left:0}}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}a{color:inherit;text-decoration:none}.btn{font-weight:700;border-radius:12px;padding:9px 14px;background:var(--acc);color:#04210f}img.cover{width:48px;height:48px;border-radius:12px;object-fit:cover}img.avatar{width:100%;height:100%;border-radius:50%;object-fit:cover}</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="logo" href="/">TKZ<b>board</b></a><a id="mine" href="/" hidden>Mon profil</a> <a class="btn" href="/api/login">Connecter Xbox</a></nav>
+<section class="hero" id="home"><h1>Ton profil de succès, à partager</h1><p>Connecte ton compte Xbox et obtiens une page publique avec tes jeux, tes succès et tes badges.</p><p class="mut">En te connectant, tu acceptes que ton gamertag, ton avatar, tes jeux et tes succès soient visibles publiquement. La connexion passe par le service OpenXBL, et tu peux supprimer ton profil à tout moment.</p><p id="msg" role="status"></p></section>
+<div id="profile" hidden>
+<section class="hero"><div class="id"><div class="av" id="av"></div><div><h1 id="name"></h1><div class="mut" id="upd"></div></div><div><button id="share">Copier le lien</button> <button id="del" hidden>Supprimer mon profil</button></div></div><div class="stats" id="stats"></div><div class="badges" id="badges"></div></section>
+<div class="box tabs" id="tabs"><button data-v="lib">Bibliothèque</button><button data-v="done">Terminés à 100 %</button><button data-v="now">Joués récemment</button></div>
+<main class="box"><div class="tools"><input id="q" placeholder="Chercher un jeu" aria-label="Chercher un jeu"></div><div id="list"></div></main>
+</div>
+<footer class="mut">Projet indépendant, non affilié à Microsoft ni à Xbox.</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),fr=n=>Number(n).toLocaleString("fr-FR");
+const TIERS=[["Bronze","#c8844f"],["Argent","#c3ced6"],["Or","#f0c556"],["Platine","#62b6ff"],["Diamant","#63f0ee"],["Maître","#c681ff"]];
+const who=location.pathname.startsWith("/u/")?decodeURIComponent(location.pathname.slice(3)):"";
+let P,view="lib";
+async function api(url,opt){const r=await fetch(url,opt),j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function badges(){
+const done=P.games.filter(g=>g.pct==100).length,ach=P.games.reduce((s,g)=>s+g.done,0);
+return[["🏆","Collectionneur",done,[1,3,5,10,25,50],"jeux à 100 %"],["⭐","Gamerscore",P.gamerscore,[1000,5000,10000,25000,50000,100000],"points"],["🎮","Touche-à-tout",P.games.length,[5,10,25,50,100,250],"jeux joués"],["🔥","Acharné",ach,[50,100,500,1000,2500,5000],"succès"]].map(([i,n,v,s,u])=>{const t=s.filter(x=>v>=x).length,[tn,c]=TIERS[t-1]||["À débloquer","#56665d"],next=s[t];return`<div class="badge" style="--c:${c}" title="${next?`${fr(v)} / ${fr(next)} ${u}`:"Palier maximal"}"><span class="medal">${i}</span><span class="tier">${tn}</span>${n}<span class="mut">${next?`${fr(v)}/${fr(next)}`:fr(v)}</span></div>`}).join("")}
+function draw(){
+const q=$("#q").value.toLowerCase();
+let l=P.games.filter(g=>g.name.toLowerCase().includes(q));
+if(view=="done")l=l.filter(g=>g.pct==100);
+l.sort((a,b)=>view=="now"?b.last.localeCompare(a.last):b.pct-a.pct);
+if(view=="now")l=l.slice(0,10);
+$$("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v==view));
+$("#list").innerHTML=l.map(g=>`<details data-id="${esc(g.id)}"><summary><div class="row">${g.image?`<img class="cover" src="${esc(g.image)}" alt="" loading="lazy">`:""}<div><strong>${esc(g.name)}</strong><div class="mut">${g.done} succès · ${fr(g.score)} / ${fr(g.maxScore)} pts</div><div class="bar"><i style="width:${+g.pct}%"></i></div></div><b class="disp">${+g.pct} %</b></div></summary><ul></ul></details>`).join("")||'<p class="mut">Aucun jeu ici pour le moment.</p>';
+$$("details").forEach(d=>d.ontoggle=async()=>{const ul=d.querySelector("ul");if(!d.open||ul.dataset.ok)return;ul.innerHTML="<li>Chargement…</li>";
+try{const r=await api(`/api/game?u=${encodeURIComponent(P.gamertag)}&t=${encodeURIComponent(d.dataset.id)}`);ul.dataset.ok=1;
+ul.innerHTML=r.list.map(a=>`<li class="${a.ok?"":"off"}">${a.ok?"✓":"🔒"} <b>${esc(a.name)}</b> · ${esc(a.desc)} <span class="mut">${a.rarity==null?"":fr(a.rarity)+" % des joueurs · "}${+a.points} pts</span></li>`).join("")||"<li>Aucun succès trouvé.</li>"}catch(e){ul.innerHTML=`<li>${esc(e.message)}</li>`}})}
+async function start(){
+try{const me=await api("/api/profile");$("#mine").href="/u/"+encodeURIComponent(me.gamertag);$("#mine").hidden=false}catch{}
+if(!who){if(location.search.includes("erreur"))$("#msg").textContent="La connexion a échoué. Réessaie.";return}
+try{P=await api("/api/profile?u="+encodeURIComponent(who))}catch(e){$("#msg").textContent=e.message;return}
+$("#home").hidden=true;$("#profile").hidden=false;document.title=P.gamertag+" · TKZboard";
+$("#name").textContent=P.gamertag;$("#av").innerHTML=P.avatar?`<img class="avatar" src="${esc(P.avatar)}" alt="">`:"";
+$("#upd").textContent="Mis à jour le "+new Date(P.updated).toLocaleString("fr-FR");
+$("#stats").innerHTML=[["Gamerscore",fr(P.gamerscore)],["Succès",fr(P.games.reduce((s,g)=>s+g.done,0))],["Jeux joués",P.games.length],["Jeux à 100 %",P.games.filter(g=>g.pct==100).length]].map(([l,v])=>`<div class="stat"><span class="mut">${l}</span><b>${v}</b></div>`).join("");
+$("#badges").innerHTML=badges();$("#del").hidden=!P.mine;draw()}
+$("#q").oninput=draw;$$("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
+$("#share").onclick=async e=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent="Lien copié"}catch{prompt("Copie ce lien :",location.href)}};
+$("#del").onclick=async()=>{if(!confirm("Supprimer définitivement ton profil ?"))return;try{await api("/api/profile",{method:"DELETE"});location.href="/"}catch(e){alert(e.message)}};
+start();
+</script>
+</body>
+</html>
